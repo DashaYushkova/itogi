@@ -102,6 +102,10 @@ label.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .card textarea{width:100%;margin-top:12px;min-height:140px;font:16px/1.55 "Golos Text",sans-serif;color:var(--ink);background:#1b0e24;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical}
 .card textarea:focus{outline:none;border-color:var(--rose)}
+.steps{margin:0 0 6px;padding-left:1.3em;color:var(--ink);font-size:15px}
+.steps li{margin-bottom:8px}
+.card a{color:var(--rose);text-underline-offset:2px}
+.card .fine{font-size:14px;margin:10px 0 0}
 .msg{font-size:14px;color:var(--rose);min-height:1.2em;margin-top:8px}
 .veil{position:fixed;inset:0;background:rgba(12,5,18,.72);z-index:20;display:none;align-items:center;justify-content:center;padding:16px}
 .veil.on{display:flex;animation:fade .2s}
@@ -188,9 +192,16 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 <h3>Письмо о годе</h3>
 <p id="lTxt">31 декабря здесь появится ещё одна вещь.</p>
 <div id="lBox" hidden>
-<button class="btn" id="bPrompt">Скопировать запрос</button>
+<p>ИИ-помощник может прочитать все твои ответы и написать письмо о том, каким был этот год. Это займёт минуту:</p>
+<ol class="steps">
+<li>Нажми кнопку ниже. Скопируется просьба написать письмо вместе со всеми ответами.</li>
+<li>Открой любой ИИ-чат, например <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> или <a href="https://chatgpt.com" target="_blank" rel="noopener">chatgpt.com</a>, вставь текст в поле сообщения и отправь.</li>
+<li>Скопируй письмо из чата и вставь его в поле внизу. Оно сохранится в книге года.</li>
+</ol>
+<button class="btn" id="bPrompt">Скопировать запрос для ИИ</button>
+<p class="fine">Ответы увидит только тот чат, в который ты их вставишь. Без этого шага они не покидают твоё устройство.</p>
 <label class="vh" for="lTa">Письмо о годе</label>
-<textarea id="lTa" placeholder="Вставь сюда готовое письмо, оно сохранится в книге года"></textarea>
+<textarea id="lTa" placeholder="Вставь сюда письмо из чата"></textarea>
 </div>
 <div class="msg" id="lMsg" role="status"></div>
 </div>
@@ -238,7 +249,7 @@ const DAYS=[
 {t:'Одно слово',q:'Выбери слово-ориентир на $N-й. Не цель, а интонация: «легче», «глубже», «смелее», «дома»…',f:['l|Моё слово','a|Как оно выглядит в обычном дне|4']},
 {t:'Декабрь $N',q:'Представь, что через год ты снова открываешь этот календарь. Что тебе хочется в нём вспомнить? Опиши три сцены так, будто они уже случились.',f:['a|Три сцены|7']},
 {t:'Маленькие правила',q:'Три–пять простых правил на следующий год, которые помогут жить по твоему слову. Чем конкретнее, тем лучше: «телефон не берётся в кровать» сильнее, чем «больше отдыхать».',f:['a|Мои правила|6']},
-{t:'Письмо в $N',q:'Последнее окно. Напиши письмо себе, которое откроешь 1 декабря $N года. А ниже на странице лежит вся книга года целиком.',h:'Поставь в телефоне напоминание на 1 декабря $N: открыть этот календарь.',f:['a|{Дорогая|Дорогой} я…|10']}
+{t:'Письмо в $N',q:'Последнее окно. Напиши письмо себе, которое откроешь 1 декабря $N года. А ниже на странице лежит вся книга года целиком.',h:'Под календарём, в «Книге года», сегодня появилась карточка «Письмо о годе»: ИИ-чат может прочитать все твои ответы и написать тебе письмо о прошедшем годе. И поставь в телефоне напоминание на 1 декабря $N, чтобы открыть этот календарь.',f:['a|{Дорогая|Дорогой} я…|10']}
 ];
 const L=[[7,31,31,3,18,18,20,25],[26,31,31,14,9,29,2,25],[5,5,22,19,11,1,1,16],[23,4,22,27,10,1,1,13],[12,17,15,15,10,6,28,28],[12,30,15,15,8,8,21,24]];
 const PT=L[0].map((_,c)=>L.map(r=>r[c]));
@@ -356,12 +367,12 @@ $('fImp').addEventListener('change',async e=>{const file=e.target.files&&e.targe
 function renderLetter(){
  const T=today(),box=$('lBox'),ta=$('lTa');
  if(T<31){$('lTxt').textContent='31 декабря здесь появится ещё одна вещь.';box.hidden=true;return}
- box.hidden=false;$('lTxt').textContent='Скопируй запрос и вставь его в любой ИИ-чат: он прочитает все ответы и напишет короткое письмо о том, каким был твой год. Готовое письмо можно вставить ниже, оно сохранится в книге года.';
+ box.hidden=false;$('lTxt').hidden=true;
  if(document.activeElement!==ta)ta.value=st.letter||'';
 }
 $('bPrompt').addEventListener('click',async()=>{const m=$('lMsg');if(bookItems().length<3){m.textContent='Нужно хотя бы три окна с ответами.';return}
  const p=tpl(`Ниже мои ответы из адвент-календаря рефлексии об уходящем ${Y} годе. Напиши мне тёплое и честное письмо-итог на русском языке, обращаясь на «ты» (используй {женский|мужской} род). 4–6 коротких абзацев, без заголовков, списков, пафоса, лести и общих мест. Замечай связи между ответами разных дней, называй конкретику из них, можно коротко процитировать мои собственные слова. Если я выбрал{а|} слово на ${N} год, закончи одной фразой о нём. Не больше 300 слов. Выведи только текст письма.\n\n`)+md(false);
- m.textContent=await copy(p)?'Запрос скопирован. Вставь его в чат.':'Не получилось скопировать.'});
+ m.textContent=await copy(p)?'Скопировано. Теперь открой ИИ-чат и вставь текст в поле сообщения.':'Не получилось скопировать. Попробуй ещё раз.'});
 $('lTa').addEventListener('input',e=>{st.letter=e.target.value;st.lt=Date.now();changed()});
 
 function merge(r){

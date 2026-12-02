@@ -1,6 +1,6 @@
 // Offline support: the app's own files are cached on install,
 // pages are served network-first (so updates arrive), fonts cache-first.
-const CACHE = 'itogi-v1';
+const CACHE = 'itogi-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
