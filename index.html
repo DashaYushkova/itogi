@@ -106,6 +106,8 @@ label.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 .steps li{margin-bottom:8px}
 .card a{color:var(--rose);text-underline-offset:2px}
 .card .fine{font-size:14px;margin:10px 0 0}
+.msg:empty{display:none}
+#lTxt{margin-bottom:0}
 .msg{font-size:14px;color:var(--rose);min-height:1.2em;margin-top:8px}
 .veil{position:fixed;inset:0;background:rgba(12,5,18,.72);z-index:20;display:none;align-items:center;justify-content:center;padding:16px}
 .veil.on{display:flex;animation:fade .2s}
@@ -189,7 +191,7 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 <div class="msg" id="kMsg" role="status"></div>
 </div>
 <div class="card" id="lCard">
-<h3>Письмо о годе</h3>
+<h3 id="lH">Сюрприз</h3>
 <p id="lTxt">31 декабря здесь появится ещё одна вещь.</p>
 <div id="lBox" hidden>
 <p>ИИ-помощник может прочитать все твои ответы и написать письмо о том, каким был этот год. Это займёт минуту:</p>
@@ -366,7 +368,8 @@ $('fImp').addEventListener('change',async e=>{const file=e.target.files&&e.targe
 
 function renderLetter(){
  const T=today(),box=$('lBox'),ta=$('lTa');
- if(T<31){$('lTxt').textContent='31 декабря здесь появится ещё одна вещь.';box.hidden=true;return}
+ if(T<31){$('lH').textContent='Сюрприз';$('lTxt').textContent='31 декабря здесь появится ещё одна вещь.';box.hidden=true;return}
+ $('lH').textContent='Письмо о годе';
  box.hidden=false;$('lTxt').hidden=true;
  if(document.activeElement!==ta)ta.value=st.letter||'';
 }
