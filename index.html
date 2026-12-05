@@ -151,6 +151,15 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 .done{background:var(--pink);color:#fff}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;background:#2d1739;color:var(--ink);border:1px solid rgba(240,163,160,.5);padding:12px 18px;border-radius:14px;font-size:15px;max-width:calc(100vw - 32px);opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
+.bookbtn{display:inline-flex;width:auto;padding:10px 22px;margin-top:6px}
+.bookbtn:disabled{opacity:.55;cursor:default;filter:none}
+.bnote{color:var(--mut);font-size:14px;margin:10px 0 0}
+.bnote:empty{display:none}
+.bsheet{background:#24132f;color:var(--ink);width:min(820px,100%);box-shadow:0 40px 80px -20px #000,inset 0 0 0 1px var(--line)}
+.bk-top{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.bsheet .bk-top h2{font-size:clamp(28px,4vw,38px);flex:1;margin:0;outline:none}
+.bsheet .x{background:#33203f;color:var(--ink)}
+.bsheet .ent:first-child{border-top:0}
 @media(max-width:860px){.book{grid-template-columns:minmax(0,1fr)}aside{position:static}}
 @media(max-width:600px){.frame{padding:6px;border-radius:16px}.grid{gap:4px}.legend .note{margin-left:0}.veil{padding:0;align-items:flex-end}.sheet{border-radius:22px 22px 0 0;max-height:92svh;padding-bottom:max(20px,env(safe-area-inset-bottom))}.sc{grid-template-columns:minmax(0,1fr) 2.2em}.sc label{grid-column:1/-1;margin-bottom:-10px}.row{grid-template-columns:5.6em minmax(0,1fr)}.sh-top .pt{display:none}.sh-top .x{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){.leaf{transition:none}.door.today .tag,.door.shake,.veil.on{animation:none}}
@@ -179,8 +188,9 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 <section class="book">
 <div>
 <h2>Книга года</h2>
-<p class="lead">Сюда по порядку собираются все ответы. К концу декабря получится текст о прожитом годе, который можно скопировать или скачать.</p>
-<div id="ents"></div>
+<p class="lead">Все ответы по порядку собираются в книгу. Открыть её можно в любой момент, а к концу декабря получится текст о прожитом годе, который можно скопировать или скачать.</p>
+<button class="btn bookbtn" id="bOpen" type="button">Открыть книгу</button>
+<p class="bnote" id="bNote"></p>
 </div>
 <aside>
 <div class="card">
@@ -218,6 +228,7 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 </section>
 </div>
 <div class="veil" id="veil"><section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"></section></div>
+<div class="veil" id="bveil"><section class="sheet bsheet" id="bsheet" role="dialog" aria-modal="true" aria-labelledby="bkT"><div class="bk-top"><h2 id="bkT" tabindex="-1">Книга года</h2><button type="button" class="x" id="bClose" aria-label="Закрыть книгу">×</button></div><div id="ents"></div></section></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
@@ -360,11 +371,18 @@ document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.clo
 function bookItems(){const out=[];for(let d=1;d<=31;d++){if(!answered(d))continue;const D=DAYS[d-1],a=st.ans[d];out.push({d,title:tpl(D.t),rows:D.f.map((s,i)=>{const [t,l]=ps(s),v=String(a[i]??'').trim();return v?{l:tpl(l),v:t==='s'?v+' из 10':v}:null}).filter(Boolean)})}return out}
 function renderBook(){
  const box=$('ents'),items=bookItems();box.textContent='';
+ const n=items.length,bo=$('bOpen');bo.disabled=!n;bo.textContent=n?`Открыть книгу · ${n} ${plu(n,'ответ','ответа','ответов')}`:'Книга пока пустая';$('bNote').textContent=n?'':'Ответы появятся здесь, когда откроешь первое окно наверху.';if(!n&&bveil.classList.contains('on'))closeBook();
  if(!items.length){const p=document.createElement('p');p.className='empty';p.textContent='Пока пусто. Открой первое окно наверху, ответ появится здесь.';box.appendChild(p)}
  for(const it of items){const ar=document.createElement('article');ar.className='ent';const h=document.createElement('h3'),sm=document.createElement('small');sm.textContent=dateLabel(it.d);h.append(sm,it.title);ar.appendChild(h);
   for(const r of it.rows){const k=document.createElement('p');k.className='k';k.textContent=r.l;const v=document.createElement('p');v.className='v';v.textContent=r.v;ar.append(k,v)}box.appendChild(ar)}
  renderLetter();
 }
+/* The book opens as its own window, so the page doesn't turn into an endless scroll. */
+const bveil=$('bveil'),plu=(n,a,b,c)=>{const t=n%10,h=n%100;return t===1&&h!==11?a:t>=2&&t<=4&&(h<12||h>14)?b:c};
+function openBook(){if($('bOpen').disabled)return;bveil.classList.add('on');document.body.style.overflow='hidden';$('bsheet').scrollTop=0;$('bkT').focus({preventScroll:true})}
+function closeBook(){bveil.classList.remove('on');document.body.style.overflow='';$('bOpen').focus({preventScroll:true})}
+$('bOpen').addEventListener('click',openBook);$('bClose').addEventListener('click',closeBook);bveil.addEventListener('click',e=>{if(e.target===bveil)closeBook()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bveil.classList.contains('on'))closeBook()});
 function md(withLetter=true){let s=`# Итоги ${Y}\n`;for(const it of bookItems()){s+=`\n## ${it.d} декабря. ${it.title}\n\n`;for(const r of it.rows)s+=`**${r.l}**\n${r.v}\n\n`}if(withLetter&&st.letter.trim())s+=`\n## Письмо о годе\n\n${st.letter.trim()}\n`;return s}
 async function copy(text){try{await navigator.clipboard.writeText(text);return true}catch(e){try{const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();return ok}catch(x){return false}}}
 function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
