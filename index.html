@@ -42,6 +42,9 @@ header{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:flex-end;justify-co
 h1,h2,h3{font-family:"Yeseva One",Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
 h1{font-size:clamp(38px,6vw,56px)}
 .lead{color:var(--mut);max-width:34em;margin:10px 0 0}
+.home{display:inline-flex;align-items:center;gap:7px;margin:0 0 14px;padding:6px 12px 6px 8px;border-radius:99px;color:var(--mut);font-size:15px;text-decoration:none;box-shadow:inset 0 0 0 1px var(--line)}
+.home:hover,.home:focus-visible{color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,240,250,.3)}
+.home svg{width:16px;height:16px}
 .who{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px;font-size:15px;color:var(--mut)}
 .seg{display:inline-flex;border-radius:12px;padding:3px;box-shadow:inset 0 0 0 1.5px var(--line)}
 .seg button{min-height:40px;padding:6px 14px;border:0;border-radius:9px;background:transparent;color:var(--mut)}
@@ -169,6 +172,7 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 <div class="wrap">
 <header>
 <div>
+<a class="home" href="https://okoshki.space/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Все календари</span></a><br>
 <h1 id="h1">Итоги года</h1>
 <p class="lead">По окну в день до 31 декабря. В каждом окне вопрос о прожитом годе и место для ответа. Окна прошлых дней открываются в любой момент, будущие пока заперты.</p>
 <div class="who"><span id="whoL">Обращаться ко мне</span><div class="seg" role="group" aria-labelledby="whoL"><button type="button" data-g="f" aria-pressed="true">в женском роде</button><button type="button" data-g="m" aria-pressed="false">в мужском роде</button></div></div>
