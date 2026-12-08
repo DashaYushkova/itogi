@@ -180,7 +180,6 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 <div class="wrap">
 <header>
 <div>
-<a class="home" href="https://okoshki.space/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span data-i="home">Все календари</span></a><br>
 <h1 id="h1">Итоги года</h1>
 <p class="lead" data-i="lead">По окну в день до 31 декабря. В каждом окне вопрос о прожитом годе и место для ответа. Окна прошлых дней открываются в любой момент, будущие пока заперты.</p>
 <div class="who"><div class="seg" id="who" role="group" aria-label="Обращаться ко мне"><button type="button" data-g="f" aria-pressed="true">Она</button><button type="button" data-g="m" aria-pressed="false">Он</button></div><div class="seg" id="lang" role="group" aria-label="Язык"><button type="button" data-l="ru" lang="ru" aria-pressed="true">RU</button><button type="button" data-l="en" lang="en" aria-pressed="false">EN</button></div></div>
@@ -360,7 +359,7 @@ function applyLang(){
  $('lang').setAttribute('aria-label',tx('langL'));$('who').setAttribute('aria-label',tx('whoL'));$('who').hidden=EN();
  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===LANG)));
  $('lTa').placeholder=tx('ph');$('bClose').setAttribute('aria-label',tx('closeBook'));
- document.querySelector('.home').setAttribute('href',EN()?'https://okoshki.space/?lang=en':'https://okoshki.space/');
+ 
 }
 const L=[[7,31,31,3,18,18,20,25],[26,31,31,14,9,29,2,25],[5,5,22,19,11,1,1,16],[23,4,22,27,10,1,1,13],[12,17,15,15,10,6,28,28],[12,30,15,15,8,8,21,24]];
 const PT=L[0].map((_,c)=>L.map(r=>r[c]));
