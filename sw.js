@@ -1,16 +1,18 @@
 // Offline support: the app's own files are cached on install,
 // pages are served network-first (so updates arrive), fonts cache-first.
-const CACHE = 'itogi-v3';
+const CACHE = 'itogi-v4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+// What «Скачать книгой (PDF)» needs, cached at install too (best effort), so the book can be made offline.
+const BOOK = ['./vendor/jspdf.umd.min.js', './fonts/GolosText-Regular.ttf', './fonts/GolosText-SemiBold.ttf', './fonts/YesevaOne-Regular.ttf'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES).then(() => c.addAll(BOOK).catch(() => {}))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('itogi-') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
